@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  buf-lint:
+    name: buf-lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Buf
+        uses: bufbuild/buf-setup-action@v1
+      - name: Lint protos
+        run: buf lint
+
+  buf-breaking:
+    name: buf-breaking
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Buf
+        uses: bufbuild/buf-setup-action@v1
+      - name: Check breaking changes
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            buf breaking --against '.git#branch=main'
+          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            buf breaking --against '.git#ref=HEAD~1'
+          else
+            echo "Initial commit on main; skipping buf breaking"
+          fi
+
+  build-stubs:
+    name: build-stubs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Generate and build stubs
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean build --no-daemon

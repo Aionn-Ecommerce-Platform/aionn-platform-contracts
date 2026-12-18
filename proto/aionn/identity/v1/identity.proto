@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package aionn.identity.v1;
+
+option java_multiple_files = true;
+option java_package = "com.aionn.contracts.identity.v1";
+
+// Placeholder contract scaffold. Replace with real ports/events in Phase 1.
+service IdentityContractService {
+  rpc Ping(PingRequest) returns (PingResponse);
+}
+
+message PingRequest {
+  string request_id = 1;
+}
+
+message PingResponse {
+  string domain = 1;
+  string status = 2;
+}
