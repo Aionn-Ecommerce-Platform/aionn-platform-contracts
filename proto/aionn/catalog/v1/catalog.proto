@@ -14,7 +14,6 @@ service CatalogService {
   rpc GetMerchant(GetMerchantRequest) returns (GetMerchantResponse);
   rpc CheckMerchantOwnership(CheckMerchantOwnershipRequest) returns (CheckMerchantOwnershipResponse);
   rpc GetProductAttributes(GetProductAttributesRequest) returns (GetProductAttributesResponse);
-  rpc Ping(PingRequest) returns (PingResponse);
 }
 
 // Retained scaffold service from the initial commit to keep buf breaking additive.

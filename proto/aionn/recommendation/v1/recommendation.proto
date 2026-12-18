@@ -6,9 +6,9 @@ option java_multiple_files = true;
 option java_package = "com.aionn.contracts.recommendation.v1";
 
 service RecommendationService {
-  rpc GetHomeRecommendations(GetHomeRecommendationsRequest) returns (GetRecommendationsResponse);
-  rpc GetSimilarProducts(GetSimilarProductsRequest) returns (GetRecommendationsResponse);
-  rpc GetAlsoBought(GetAlsoBoughtRequest) returns (GetRecommendationsResponse);
+  rpc GetHomeRecommendations(GetHomeRecommendationsRequest) returns (GetHomeRecommendationsResponse);
+  rpc GetSimilarProducts(GetSimilarProductsRequest) returns (GetSimilarProductsResponse);
+  rpc GetAlsoBought(GetAlsoBoughtRequest) returns (GetAlsoBoughtResponse);
   rpc RecordInteraction(RecordInteractionRequest) returns (RecordInteractionResponse);
 }
 
@@ -33,7 +33,15 @@ message GetAlsoBoughtRequest {
   int32 limit = 2;
 }
 
-message GetRecommendationsResponse {
+message GetHomeRecommendationsResponse {
+  repeated RecommendationItem items = 1;
+}
+
+message GetSimilarProductsResponse {
+  repeated RecommendationItem items = 1;
+}
+
+message GetAlsoBoughtResponse {
   repeated RecommendationItem items = 1;
 }
 

@@ -7,8 +7,8 @@ option java_package = "com.aionn.contracts.payment.v1";
 
 service PaymentService {
   rpc InitiatePayment(InitiatePaymentRequest) returns (InitiatePaymentResponse);
-  rpc InitiateSavedCardPayment(InitiateSavedCardPaymentRequest) returns (InitiatePaymentResponse);
-  rpc InitiateRedirectPayment(InitiateRedirectPaymentRequest) returns (InitiatePaymentResponse);
+  rpc InitiateSavedCardPayment(InitiateSavedCardPaymentRequest) returns (InitiateSavedCardPaymentResponse);
+  rpc InitiateRedirectPayment(InitiateRedirectPaymentRequest) returns (InitiateRedirectPaymentResponse);
   rpc SyncPayment(SyncPaymentRequest) returns (SyncPaymentResponse);
   rpc CancelPendingPayment(CancelPendingPaymentRequest) returns (CancelPendingPaymentResponse);
   rpc RefundPayment(RefundPaymentRequest) returns (RefundPaymentResponse);
@@ -57,6 +57,28 @@ message InitiateRedirectPaymentRequest {
 }
 
 message InitiatePaymentResponse {
+  string payment_id = 1;
+  string status = 2;
+  bool requires_action = 3;
+  string client_secret = 4;
+  string continue_url = 5;
+  string redirect_url = 6;
+  string error_code = 7;
+  string error_reason = 8;
+}
+
+message InitiateSavedCardPaymentResponse {
+  string payment_id = 1;
+  string status = 2;
+  bool requires_action = 3;
+  string client_secret = 4;
+  string continue_url = 5;
+  string redirect_url = 6;
+  string error_code = 7;
+  string error_reason = 8;
+}
+
+message InitiateRedirectPaymentResponse {
   string payment_id = 1;
   string status = 2;
   bool requires_action = 3;
