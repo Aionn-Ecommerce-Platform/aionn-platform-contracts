@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package aionn.promotion.v1;
+
+option java_multiple_files = true;
+option java_package = "com.aionn.contracts.promotion.v1";
+
+service PromotionService {
+  rpc PreviewVoucher(PreviewVoucherRequest) returns (PreviewVoucherResponse);
+  rpc ApplyVoucher(ApplyVoucherRequest) returns (ApplyVoucherResponse);
+  rpc ReleaseVoucher(ReleaseVoucherRequest) returns (ReleaseVoucherResponse);
+  rpc DescribeVoucher(DescribeVoucherRequest) returns (DescribeVoucherResponse);
+  rpc GetUserVoucherWallet(GetUserVoucherWalletRequest) returns (GetUserVoucherWalletResponse);
+  rpc ListActiveFlashSales(ListActiveFlashSalesRequest) returns (ListActiveFlashSalesResponse);
+}
+
+message VoucherView {
+  string code = 1;
+  string name = 2;
+  string description = 3;
+  string discount_type = 4;
+  int64 discount_value_minor = 5;
+  double discount_percent = 6;
+  int64 max_discount_minor = 7;
+  int64 min_order_minor = 8;
+  string merchant_id = 9;
+  bool free_shipping = 10;
+  string expires_at = 11;
+  string status = 12;
+}
+
+message PreviewVoucherRequest {
+  string user_id = 1;
+  string merchant_id = 2;
+  repeated string voucher_codes = 3;
+  int64 subtotal_minor = 4;
+}
+
+message PreviewVoucherResponse {
+  repeated VoucherView vouchers = 1;
+  int64 discount_minor = 2;
+  repeated string invalid_codes = 3;
+  repeated string invalid_reasons = 4;
+}
+
+message ApplyVoucherRequest {
+  string user_id = 1;
+  string order_id = 2;
+  string merchant_id = 3;
+  string code = 4;
+  int64 subtotal_minor = 5;
+  string idempotency_key = 6;
+}
+
+message ApplyVoucherResponse {
+  bool applied = 1;
+  int64 discount_minor = 2;
+  string reservation_id = 3;
+  string error_code = 4;
+  string error_message = 5;
+}
+
+message ReleaseVoucherRequest {
+  string reservation_id = 1;
+  string order_id = 2;
+  string reason = 3;
+}
+
+message ReleaseVoucherResponse {
+  bool released = 1;
+}
+
+message DescribeVoucherRequest {
+  string code = 1;
+  string merchant_id = 2;
+}
+
+message DescribeVoucherResponse {
+  VoucherView voucher = 1;
+  bool valid = 2;
+  string invalid_reason = 3;
+}
+
+message GetUserVoucherWalletRequest {
+  string user_id = 1;
+  string merchant_id = 2;
+  string status = 3;
+}
+
+message UserVoucher {
+  VoucherView voucher = 1;
+  bool claimed = 2;
+  bool used = 3;
+  string claimed_at = 4;
+  string used_at = 5;
+  string source = 6;
+}
+
+message GetUserVoucherWalletResponse {
+  repeated UserVoucher vouchers = 1;
+}
+
+message ListActiveFlashSalesRequest {
+  string merchant_id = 1;
+}
+
+message FlashSaleView {
+  string flash_sale_id = 1;
+  string name = 2;
+  string starts_at = 3;
+  string ends_at = 4;
+  string status = 5;
+}
+
+message ListActiveFlashSalesResponse {
+  repeated FlashSaleView flash_sales = 1;
+}

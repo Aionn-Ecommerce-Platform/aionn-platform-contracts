@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package aionn.shipping.v1;
+
+option java_multiple_files = true;
+option java_package = "com.aionn.contracts.shipping.v1";
+
+service ShippingService {
+  rpc QuoteShipping(QuoteShippingRequest) returns (QuoteShippingResponse);
+  rpc CreateShipment(CreateShipmentRequest) returns (CreateShipmentResponse);
+  rpc CancelShipment(CancelShipmentRequest) returns (CancelShipmentResponse);
+  rpc GetShipmentItems(GetShipmentItemsRequest) returns (GetShipmentItemsResponse);
+  rpc ValidateWarehouseAddress(ValidateWarehouseAddressRequest) returns (ValidateWarehouseAddressResponse);
+}
+
+message ShippingItem {
+  string product_id = 1;
+  string sku_id = 2;
+  int32 quantity = 3;
+  int64 declared_value_minor = 4;
+}
+
+message ShippingAddress {
+  string recipient_name = 1;
+  string phone = 2;
+  string line1 = 3;
+  string ward = 4;
+  string district = 5;
+  string province = 6;
+  string country = 7;
+}
+
+message ShippingQuote {
+  string quote_id = 1;
+  string carrier = 2;
+  string service = 3;
+  int64 fee_minor = 4;
+  string currency = 5;
+  int32 estimated_days_min = 6;
+  int32 estimated_days_max = 7;
+  bool available = 8;
+  string failure_reason = 9;
+}
+
+message QuoteShippingRequest {
+  string merchant_id = 1;
+  string warehouse_id = 2;
+  ShippingAddress address = 3;
+  repeated ShippingItem items = 4;
+  int64 order_total_minor = 5;
+}
+
+message QuoteShippingResponse {
+  repeated ShippingQuote quotes = 1;
+}
+
+message CreateShipmentRequest {
+  string order_id = 1;
+  string merchant_id = 2;
+  string warehouse_id = 3;
+  ShippingAddress address = 4;
+  repeated ShippingItem items = 5;
+  string carrier = 6;
+  string service = 7;
+}
+
+message CreateShipmentResponse {
+  string shipment_id = 1;
+  string tracking_code = 2;
+  string label_url = 3;
+  string status = 4;
+  int64 fee_minor = 5;
+}
+
+message CancelShipmentRequest {
+  string shipment_id = 1;
+  string reason = 2;
+}
+
+message CancelShipmentResponse {
+  bool cancelled = 1;
+}
+
+message GetShipmentItemsRequest {
+  string order_id = 1;
+  string shipment_id = 2;
+}
+
+message GetShipmentItemsResponse {
+  repeated ShippingItem items = 1;
+}
+
+message ValidateWarehouseAddressRequest {
+  string warehouse_id = 1;
+  ShippingAddress address = 2;
+}
+
+message ValidateWarehouseAddressResponse {
+  bool valid = 1;
+  string message = 2;
+}

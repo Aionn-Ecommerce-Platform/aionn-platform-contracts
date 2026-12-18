@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package aionn.inventory.v1;
+
+option java_multiple_files = true;
+option java_package = "com.aionn.contracts.inventory.v1";
+
+service InventoryService {
+  rpc ReserveStock(ReserveStockRequest) returns (ReserveStockResponse);
+  rpc CommitStock(CommitStockRequest) returns (CommitStockResponse);
+  rpc ReleaseStock(ReleaseStockRequest) returns (ReleaseStockResponse);
+  rpc GetStockAvailability(GetStockAvailabilityRequest) returns (GetStockAvailabilityResponse);
+  rpc CheckReadiness(CheckReadinessRequest) returns (CheckReadinessResponse);
+  rpc SelectWarehouse(SelectWarehouseRequest) returns (SelectWarehouseResponse);
+  rpc GetWarehousePickupInfo(GetWarehousePickupInfoRequest) returns (GetWarehousePickupInfoResponse);
+}
+
+message StockItem {
+  string sku_id = 1;
+  string warehouse_id = 2;
+  int32 quantity = 3;
+}
+
+message ReserveStockRequest {
+  string order_id = 1;
+  repeated StockItem items = 2;
+  string idempotency_key = 3;
+}
+
+message StockReservation {
+  string reservation_id = 1;
+  string status = 2;
+  string warehouse_id = 3;
+  repeated StockItem items = 4;
+}
+
+message ReserveStockResponse {
+  bool success = 1;
+  StockReservation reservation = 2;
+  string failure_code = 3;
+  string failure_reason = 4;
+}
+
+message CommitStockRequest {
+  string reservation_id = 1;
+}
+
+message CommitStockResponse {
+  bool committed = 1;
+}
+
+message ReleaseStockRequest {
+  string reservation_id = 1;
+  string reason = 2;
+}
+
+message ReleaseStockResponse {
+  bool released = 1;
+}
+
+message GetStockAvailabilityRequest {
+  repeated string sku_ids = 1;
+  string warehouse_id = 2;
+}
+
+message StockAvailability {
+  string sku_id = 1;
+  int32 available_quantity = 2;
+  bool in_stock = 3;
+}
+
+message GetStockAvailabilityResponse {
+  repeated StockAvailability availability = 1;
+}
+
+message CheckReadinessRequest {
+  repeated string sku_ids = 1;
+}
+
+message CheckReadinessResponse {
+  bool ready = 1;
+  repeated string missing_sku_ids = 2;
+}
+
+message SelectWarehouseRequest {
+  repeated string sku_ids = 1;
+  string destination_province = 2;
+}
+
+message SelectWarehouseResponse {
+  string warehouse_id = 1;
+  bool split_shipment = 2;
+  repeated string warehouse_ids = 3;
+}
+
+message GetWarehousePickupInfoRequest {
+  string warehouse_id = 1;
+}
+
+message WarehousePickupInfo {
+  string warehouse_id = 1;
+  string name = 2;
+  string address = 3;
+  string province = 4;
+  string district = 5;
+  string phone = 6;
+}
+
+message GetWarehousePickupInfoResponse {
+  WarehousePickupInfo info = 1;
+}

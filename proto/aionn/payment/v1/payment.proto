@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package aionn.payment.v1;
+
+option java_multiple_files = true;
+option java_package = "com.aionn.contracts.payment.v1";
+
+service PaymentService {
+  rpc InitiatePayment(InitiatePaymentRequest) returns (InitiatePaymentResponse);
+  rpc InitiateSavedCardPayment(InitiateSavedCardPaymentRequest) returns (InitiatePaymentResponse);
+  rpc InitiateRedirectPayment(InitiateRedirectPaymentRequest) returns (InitiatePaymentResponse);
+  rpc SyncPayment(SyncPaymentRequest) returns (SyncPaymentResponse);
+  rpc CancelPendingPayment(CancelPendingPaymentRequest) returns (CancelPendingPaymentResponse);
+  rpc RefundPayment(RefundPaymentRequest) returns (RefundPaymentResponse);
+  rpc ListSavedPaymentMethods(ListSavedPaymentMethodsRequest) returns (ListSavedPaymentMethodsResponse);
+}
+
+message SavedPaymentMethod {
+  string method_id = 1;
+  string user_id = 2;
+  string brand = 3;
+  string last4 = 4;
+  int32 exp_month = 5;
+  int32 exp_year = 6;
+  bool is_default = 7;
+}
+
+message InitiatePaymentRequest {
+  string order_id = 1;
+  string user_id = 2;
+  int64 amount_minor = 3;
+  string currency = 4;
+  string method = 5;
+  string idempotency_key = 6;
+  string return_url = 7;
+}
+
+message InitiateSavedCardPaymentRequest {
+  string order_id = 1;
+  string user_id = 2;
+  string payment_method_id = 3;
+  int64 amount_minor = 4;
+  string currency = 5;
+  string idempotency_key = 6;
+  string return_url = 7;
+}
+
+message InitiateRedirectPaymentRequest {
+  string order_id = 1;
+  string user_id = 2;
+  string provider = 3;
+  int64 amount_minor = 4;
+  string currency = 5;
+  string idempotency_key = 6;
+  string return_url = 7;
+  string client_ip = 8;
+}
+
+message InitiatePaymentResponse {
+  string payment_id = 1;
+  string status = 2;
+  bool requires_action = 3;
+  string client_secret = 4;
+  string continue_url = 5;
+  string redirect_url = 6;
+  string error_code = 7;
+  string error_reason = 8;
+}
+
+message SyncPaymentRequest {
+  string payment_id = 1;
+}
+
+message SyncPaymentResponse {
+  string payment_id = 1;
+  string status = 2;
+}
+
+message CancelPendingPaymentRequest {
+  string order_id = 1;
+  string reason = 2;
+}
+
+message CancelPendingPaymentResponse {
+  bool cancelled = 1;
+}
+
+message RefundPaymentRequest {
+  string payment_id = 1;
+  int64 amount_minor = 2;
+  string reason = 3;
+  string idempotency_key = 4;
+}
+
+message RefundPaymentResponse {
+  string refund_id = 1;
+  string status = 2;
+}
+
+message ListSavedPaymentMethodsRequest {
+  string user_id = 1;
+}
+
+message ListSavedPaymentMethodsResponse {
+  repeated SavedPaymentMethod methods = 1;
+}

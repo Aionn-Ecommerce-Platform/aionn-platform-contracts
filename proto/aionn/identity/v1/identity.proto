@@ -5,7 +5,7 @@ package aionn.identity.v1;
 option java_multiple_files = true;
 option java_package = "com.aionn.contracts.identity.v1";
 
-// Placeholder contract scaffold. Replace with real ports/events in Phase 1.
+// Retained scaffold service from the initial commit to keep buf breaking additive.
 service IdentityContractService {
   rpc Ping(PingRequest) returns (PingResponse);
 }
@@ -17,4 +17,133 @@ message PingRequest {
 message PingResponse {
   string domain = 1;
   string status = 2;
+}
+
+service IdentityService {
+  rpc VerifyAccessToken(VerifyAccessTokenRequest) returns (VerifyAccessTokenResponse);
+  rpc GetUserRoles(GetUserRolesRequest) returns (GetUserRolesResponse);
+  rpc AssignUserRole(AssignUserRoleRequest) returns (AssignUserRoleResponse);
+  rpc LookupAddress(LookupAddressRequest) returns (LookupAddressResponse);
+  rpc LookupUserAddresses(LookupUserAddressesRequest) returns (LookupUserAddressesResponse);
+  rpc LookupUserProfile(LookupUserProfileRequest) returns (LookupUserProfileResponse);
+  rpc ResolveRecipient(ResolveRecipientRequest) returns (ResolveRecipientResponse);
+  rpc VerifyAgentCredential(VerifyAgentCredentialRequest) returns (VerifyAgentCredentialResponse);
+  rpc GetNotificationPreference(GetNotificationPreferenceRequest) returns (GetNotificationPreferenceResponse);
+  rpc GetKycStatus(GetKycStatusRequest) returns (GetKycStatusResponse);
+}
+
+message VerifyAccessTokenRequest {
+  string token = 1;
+}
+
+message VerifyAccessTokenResponse {
+  bool valid = 1;
+  string user_id = 2;
+  string email = 3;
+  repeated string roles = 4;
+  repeated string permissions = 5;
+  string session_id = 6;
+}
+
+message GetUserRolesRequest {
+  string user_id = 1;
+}
+
+message GetUserRolesResponse {
+  repeated string roles = 1;
+}
+
+message AssignUserRoleRequest {
+  string user_id = 1;
+  string role = 2;
+}
+
+message AssignUserRoleResponse {
+  bool assigned = 1;
+}
+
+message LookupAddressRequest {
+  string address_id = 1;
+  string user_id = 2;
+}
+
+message AddressView {
+  string address_id = 1;
+  string recipient_name = 2;
+  string phone = 3;
+  string line1 = 4;
+  string ward = 5;
+  string district = 6;
+  string province = 7;
+  string country = 8;
+  bool is_default = 9;
+}
+
+message LookupAddressResponse {
+  AddressView address = 1;
+}
+
+message LookupUserAddressesRequest {
+  string user_id = 1;
+}
+
+message LookupUserAddressesResponse {
+  repeated AddressView addresses = 1;
+}
+
+message LookupUserProfileRequest {
+  string user_id = 1;
+}
+
+message LookupUserProfileResponse {
+  string user_id = 1;
+  string email = 2;
+  string display_name = 3;
+  string phone = 4;
+  string status = 5;
+}
+
+message ResolveRecipientRequest {
+  string user_id = 1;
+}
+
+message ResolveRecipientResponse {
+  string user_id = 1;
+  string email = 2;
+  string display_name = 3;
+  string phone = 4;
+}
+
+message VerifyAgentCredentialRequest {
+  string client_id = 1;
+  string client_secret = 2;
+}
+
+message VerifyAgentCredentialResponse {
+  bool valid = 1;
+  string agent_id = 2;
+  string user_id = 3;
+  repeated string scopes = 4;
+}
+
+message GetNotificationPreferenceRequest {
+  string user_id = 1;
+}
+
+message GetNotificationPreferenceResponse {
+  string user_id = 1;
+  bool email_enabled = 2;
+  bool sms_enabled = 3;
+  bool push_enabled = 4;
+  bool in_app_enabled = 5;
+}
+
+message GetKycStatusRequest {
+  string user_id = 1;
+}
+
+message GetKycStatusResponse {
+  string user_id = 1;
+  string status = 2;
+  string level = 3;
 }

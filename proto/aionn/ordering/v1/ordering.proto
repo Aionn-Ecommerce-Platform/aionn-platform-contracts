@@ -1,0 +1,204 @@
+syntax = "proto3";
+
+package aionn.ordering.v1;
+
+option java_multiple_files = true;
+option java_package = "com.aionn.contracts.ordering.v1";
+
+service OrderingService {
+  rpc GetCart(GetCartRequest) returns (GetCartResponse);
+  rpc SaveCart(SaveCartRequest) returns (SaveCartResponse);
+  rpc ApplyVoucher(ApplyVoucherRequest) returns (ApplyVoucherResponse);
+  rpc ClearCart(ClearCartRequest) returns (ClearCartResponse);
+  rpc QuoteCheckout(QuoteCheckoutRequest) returns (QuoteCheckoutResponse);
+  rpc PlaceHeadlessOrder(PlaceHeadlessOrderRequest) returns (PlaceHeadlessOrderResponse);
+  rpc GetOrderSnapshot(GetOrderSnapshotRequest) returns (GetOrderSnapshotResponse);
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+  rpc LookupReturn(LookupReturnRequest) returns (LookupReturnResponse);
+}
+
+message CartItem {
+  string product_id = 1;
+  string sku_id = 2;
+  string variant_name = 3;
+  string product_name = 4;
+  string merchant_id = 5;
+  string image_url = 6;
+  int64 unit_price_minor = 7;
+  int64 original_price_minor = 8;
+  int64 list_price_minor = 9;
+  int32 quantity = 10;
+  string currency = 11;
+}
+
+message CartView {
+  string cart_id = 1;
+  string user_id = 2;
+  string merchant_id = 3;
+  repeated CartItem items = 4;
+  repeated string applied_voucher_codes = 5;
+  string currency = 6;
+}
+
+message GetCartRequest {
+  string user_id = 1;
+  string cart_id = 2;
+}
+
+message GetCartResponse {
+  CartView cart = 1;
+}
+
+message SaveCartRequest {
+  string user_id = 1;
+  string cart_id = 2;
+  string merchant_id = 3;
+  repeated CartItem items = 4;
+}
+
+message SaveCartResponse {
+  CartView cart = 1;
+}
+
+message ApplyVoucherRequest {
+  string user_id = 1;
+  string cart_id = 2;
+  string voucher_code = 3;
+  string action = 4;
+}
+
+message ApplyVoucherResponse {
+  CartView cart = 1;
+  bool applied = 2;
+  string error_code = 3;
+  string error_message = 4;
+}
+
+message ClearCartRequest {
+  string user_id = 1;
+  string cart_id = 2;
+}
+
+message ClearCartResponse {
+  bool cleared = 1;
+}
+
+message QuoteCheckoutRequest {
+  string user_id = 1;
+  string cart_id = 2;
+  string shipping_address_id = 3;
+  string shipping_method = 4;
+  repeated string voucher_codes = 5;
+}
+
+message AppliedDiscount {
+  string code = 1;
+  string type = 2;
+  int64 amount_minor = 3;
+  string label = 4;
+}
+
+message CheckoutQuoteView {
+  string cart_id = 1;
+  int64 subtotal_minor = 2;
+  int64 discount_minor = 3;
+  int64 shipping_fee_minor = 4;
+  int64 total_minor = 5;
+  string currency = 6;
+  repeated AppliedDiscount applied_discounts = 7;
+  bool free_shipping = 8;
+}
+
+message QuoteCheckoutResponse {
+  CheckoutQuoteView quote = 1;
+}
+
+message PlaceHeadlessOrderRequest {
+  string user_id = 1;
+  string cart_id = 2;
+  string checkout_id = 3;
+  string idempotency_key = 4;
+  repeated string voucher_codes = 5;
+  string shipping_address_id = 6;
+  string shipping_address_json = 7;
+  string shipping_method = 8;
+  string payment_method = 9;
+  string note = 10;
+}
+
+message PlaceHeadlessOrderResponse {
+  string order_id = 1;
+  string order_number = 2;
+  string status = 3;
+  int64 total_minor = 4;
+  string currency = 5;
+  string payment_id = 6;
+  string checkout_id = 7;
+  repeated string voucher_codes = 8;
+  repeated string rejected_voucher_codes = 9;
+  bool replayed = 10;
+}
+
+message OrderItemView {
+  string product_id = 1;
+  string sku_id = 2;
+  string product_name = 3;
+  string variant_name = 4;
+  string merchant_id = 5;
+  int32 quantity = 6;
+  int64 unit_price_minor = 7;
+  int64 line_total_minor = 8;
+}
+
+message OrderSnapshot {
+  string order_id = 1;
+  string order_number = 2;
+  string user_id = 3;
+  string merchant_id = 4;
+  string status = 5;
+  string payment_status = 6;
+  string fulfillment_status = 7;
+  int64 subtotal_minor = 9;
+  int64 discount_minor = 10;
+  int64 shipping_fee_minor = 11;
+  int64 total_minor = 12;
+  string currency = 13;
+  repeated OrderItemView items = 14;
+  string created_at = 15;
+  string shipping_address_json = 16;
+}
+
+message GetOrderSnapshotRequest {
+  string order_id = 1;
+  string user_id = 2;
+}
+
+message GetOrderSnapshotResponse {
+  OrderSnapshot order = 1;
+}
+
+message GetOrderRequest {
+  string order_id = 1;
+  string user_id = 2;
+}
+
+message GetOrderResponse {
+  OrderSnapshot order = 1;
+}
+
+message LookupReturnRequest {
+  string return_id = 1;
+  string order_id = 2;
+}
+
+message ReturnView {
+  string return_id = 1;
+  string order_id = 2;
+  string status = 3;
+  string reason = 4;
+  int64 refund_amount_minor = 5;
+}
+
+message LookupReturnResponse {
+  ReturnView return_request = 1;
+}

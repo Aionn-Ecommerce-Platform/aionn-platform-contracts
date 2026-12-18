@@ -5,7 +5,19 @@ package aionn.catalog.v1;
 option java_multiple_files = true;
 option java_package = "com.aionn.contracts.catalog.v1";
 
-// Placeholder contract scaffold. Replace with real ports/events in Phase 1.
+service CatalogService {
+  rpc GetProduct(GetProductRequest) returns (GetProductResponse);
+  rpc BatchGetProducts(BatchGetProductsRequest) returns (BatchGetProductsResponse);
+  rpc SearchProducts(SearchProductsRequest) returns (SearchProductsResponse);
+  rpc GetPricing(GetPricingRequest) returns (GetPricingResponse);
+  rpc GetRatingStats(GetRatingStatsRequest) returns (GetRatingStatsResponse);
+  rpc GetMerchant(GetMerchantRequest) returns (GetMerchantResponse);
+  rpc CheckMerchantOwnership(CheckMerchantOwnershipRequest) returns (CheckMerchantOwnershipResponse);
+  rpc GetProductAttributes(GetProductAttributesRequest) returns (GetProductAttributesResponse);
+  rpc Ping(PingRequest) returns (PingResponse);
+}
+
+// Retained scaffold service from the initial commit to keep buf breaking additive.
 service CatalogContractService {
   rpc Ping(PingRequest) returns (PingResponse);
 }
@@ -17,4 +29,143 @@ message PingRequest {
 message PingResponse {
   string domain = 1;
   string status = 2;
+}
+
+message Money {
+  int64 amount_minor = 1;
+  string currency = 2;
+}
+
+message ProductView {
+  string product_id = 1;
+  string merchant_id = 2;
+  string name = 3;
+  string slug = 4;
+  string status = 5;
+  string currency = 6;
+  int64 price_minor = 7;
+  int64 original_price_minor = 8;
+  int64 list_price_minor = 9;
+  int64 sale_price_minor = 10;
+  bool on_sale = 11;
+  double rating_average = 12;
+  int64 rating_count = 13;
+  string primary_image_url = 14;
+  string category_id = 15;
+  string brand_id = 16;
+  repeated ProductVariantView variants = 17;
+}
+
+message ProductVariantView {
+  string sku_id = 1;
+  string variant_name = 2;
+  int64 price_minor = 3;
+  int64 original_price_minor = 4;
+  int64 list_price_minor = 5;
+  bool available = 6;
+  string image_url = 7;
+}
+
+message GetProductRequest {
+  string product_id = 1;
+  string merchant_id = 2;
+}
+
+message GetProductResponse {
+  ProductView product = 1;
+}
+
+message BatchGetProductsRequest {
+  repeated string product_ids = 1;
+}
+
+message BatchGetProductsResponse {
+  repeated ProductView products = 1;
+}
+
+message SearchProductsRequest {
+  string query = 1;
+  string category_id = 2;
+  string merchant_id = 3;
+  int32 page = 4;
+  int32 size = 5;
+}
+
+message SearchProductsResponse {
+  repeated ProductView products = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 size = 4;
+}
+
+message GetPricingRequest {
+  repeated string product_ids = 1;
+}
+
+message PricingView {
+  string product_id = 1;
+  string sku_id = 2;
+  int64 price_minor = 3;
+  int64 original_price_minor = 4;
+  int64 list_price_minor = 5;
+  int64 list_price_min_range = 6;
+  int64 list_price_max_range = 7;
+  string currency = 8;
+}
+
+message GetPricingResponse {
+  repeated PricingView pricing = 1;
+}
+
+message GetRatingStatsRequest {
+  repeated string product_ids = 1;
+}
+
+message RatingStat {
+  string product_id = 1;
+  double average_rating = 2;
+  int64 total_reviews = 3;
+}
+
+message GetRatingStatsResponse {
+  repeated RatingStat stats = 1;
+}
+
+message GetMerchantRequest {
+  string merchant_id = 1;
+}
+
+message MerchantView {
+  string merchant_id = 1;
+  string shop_name = 2;
+  string slug = 3;
+  string status = 4;
+  string owner_user_id = 5;
+  double commission_rate = 6;
+}
+
+message GetMerchantResponse {
+  MerchantView merchant = 1;
+}
+
+message CheckMerchantOwnershipRequest {
+  string merchant_id = 1;
+  string user_id = 2;
+}
+
+message CheckMerchantOwnershipResponse {
+  bool owned = 1;
+}
+
+message GetProductAttributesRequest {
+  string product_id = 1;
+}
+
+message ProductAttribute {
+  string name = 1;
+  repeated string values = 2;
+}
+
+message GetProductAttributesResponse {
+  repeated ProductAttribute attributes = 1;
 }
