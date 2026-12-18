@@ -41,10 +41,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             buf breaking --against '.git#branch=main'
-          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
-            buf breaking --against '.git#ref=HEAD~1'
           else
-            echo "Initial commit on main; skipping buf breaking"
+            echo "Push to main (post-merge); buf breaking is enforced on pull requests"
           fi
 
   build-stubs:
