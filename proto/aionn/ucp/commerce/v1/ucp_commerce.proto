@@ -1,0 +1,407 @@
+﻿syntax = "proto3";
+
+package aionn.ucp.commerce.v1;
+
+option java_multiple_files = true;
+option java_package = "com.aionn.ucp.commerce.v1";
+option java_outer_classname = "UcpCommerceProto";
+
+// Typed contract between the UCP adapter and the commerce backend.
+// Both modulith (monolith) and microservices expose the same RPCs so UCP can
+// switch commerce.transport=http|grpc without changing its application code.
+service UcpCommerceService {
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc SearchCatalog (CatalogSearchRequest) returns (CatalogSearchResponse);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc FindCatalog (FindCatalogRequest) returns (CatalogProductView);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc LookupCatalog (LookupCatalogRequest) returns (CatalogLookupResult);
+  rpc ResolvePricing (ResolvePricingRequest) returns (ResolvePricingResponse);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
+  rpc FindCart (FindCartRequest) returns (CartSnapshot);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
+  rpc SaveCart (SaveCartRequest) returns (CartSnapshot);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
+  rpc ApplyCartVoucher (ApplyCartVoucherRequest) returns (CartSnapshot);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
+  rpc ApplyCartVouchers (ApplyCartVouchersRequest) returns (CartSnapshot);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
+  rpc ClearCart (ClearCartRequest) returns (CartSnapshot);
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc QuoteCheckout (CheckoutQuoteRequest) returns (CheckoutQuote);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc PlaceOrder (PlaceOrderRequest) returns (PlacedOrder);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
+  rpc InitiateSavedPayment (InitiateSavedPaymentRequest) returns (PaymentResult);
+  rpc ListSavedPaymentMethods (ListSavedPaymentMethodsRequest) returns (ListSavedPaymentMethodsResponse);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc ListUserVouchers (ListUserVouchersRequest) returns (VoucherPage);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
+  rpc InitiateRedirectPayment (InitiateRedirectPaymentRequest) returns (PaymentResult);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
+  rpc SyncPayment (SyncPaymentRequest) returns (PaymentResult);
+  rpc CancelPendingPayments (CancelPendingPaymentsRequest) returns (CancelPendingPaymentsResponse);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc FindOrder (FindOrderRequest) returns (OrderSnapshot);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc ResolveAddress (ResolveAddressRequest) returns (ResolvedAddress);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc AuthenticateAgent (AuthenticateAgentRequest) returns (AgentCredential);
+  rpc HasRole (HasRoleRequest) returns (HasRoleResponse);
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc AuthenticateBuyer (AuthenticateBuyerRequest) returns (AuthenticatedUser);
+}
+
+message CatalogSearchRequest {
+  string query = 1;
+  int32 limit = 2;
+  optional double min_price = 3;
+  optional double max_price = 4;
+  int32 offset = 5;
+}
+
+message CatalogSearchResponse {
+  repeated CatalogProductView products = 1;
+}
+
+message FindCatalogRequest {
+  string id = 1;
+}
+
+message LookupCatalogRequest {
+  repeated string ids = 1;
+}
+
+message CatalogLookupResult {
+  repeated CatalogProductView products = 1;
+  repeated string not_found = 2;
+}
+
+message ResolvePricingRequest {
+  repeated string sku_ids = 1;
+}
+
+message ResolvePricingResponse {
+  map<string, SkuPricing> pricing = 1;
+}
+
+message CatalogProductView {
+  string product_id = 1;
+  string name = 2;
+  string description = 3;
+  repeated string image_urls = 4;
+  repeated CatalogVariantView variants = 5;
+  CatalogRatingView rating = 6;
+}
+
+message CatalogRatingView {
+  double average = 1;
+  int64 count = 2;
+}
+
+message CatalogVariantView {
+  string sku_id = 1;
+  string display_name = 2;
+  double price = 3;
+  optional double original_price = 4;
+  string currency = 5;
+  bool available = 6;
+  map<string, string> attribute_values = 7;
+  Parcel parcel = 8;
+}
+
+message Parcel {
+  optional int32 weight_gram = 1;
+  optional double length_cm = 2;
+  optional double width_cm = 3;
+  optional double height_cm = 4;
+}
+
+message SkuPricing {
+  string sku_id = 1;
+  string merchant_id = 2;
+  double price = 3;
+  string currency = 4;
+  bool active = 5;
+  repeated string category_ids = 6;
+  Parcel parcel = 7;
+  string product_name = 8;
+  string image_url = 9;
+  string variant_label = 10;
+  optional double original_price = 11;
+}
+
+message FindCartRequest {
+  string cart_id = 1;
+}
+
+message SaveCartRequest {
+  string cart_id = 1;
+  string user_id = 2;
+  map<string, int32> items = 3;
+}
+
+message ApplyCartVoucherRequest {
+  string cart_id = 1;
+  string user_id = 2;
+  string voucher_code = 3;
+}
+
+message ApplyCartVouchersRequest {
+  string cart_id = 1;
+  string user_id = 2;
+  repeated string voucher_codes = 3;
+}
+
+message ClearCartRequest {
+  string cart_id = 1;
+  string user_id = 2;
+}
+
+message CartSnapshot {
+  string cart_id = 1;
+  string user_id = 2;
+  map<string, int32> items = 3;
+  string voucher_code = 4;
+  string shop_voucher_code = 5;
+  string shipping_voucher_code = 6;
+  string created_at = 7;
+  string updated_at = 8;
+}
+
+message CheckoutQuoteRequest {
+  string user_id = 1;
+  repeated LineItem lines = 2;
+  string currency = 3;
+  string voucher_code = 4;
+  CheckoutShippingAddress address = 5;
+  repeated string voucher_codes = 6;
+  string order_id = 7;
+}
+
+message LineItem {
+  string sku_id = 1;
+  int32 qty = 2;
+}
+
+message CheckoutShippingAddress {
+  string address_id = 1;
+  string contact_name = 2;
+  string phone = 3;
+  string address_line = 4;
+  string ward_code = 5;
+  string district_code = 6;
+  string province_code = 7;
+  string country_code = 8;
+}
+
+message CheckoutQuote {
+  string currency = 1;
+  int64 subtotal_minor = 2;
+  int64 shipping_minor = 3;
+  int64 discount_minor = 4;
+  int64 total_minor = 5;
+  repeated CheckoutLinePrice lines = 6;
+  repeated AppliedDiscount applied_discounts = 7;
+}
+
+message CheckoutLinePrice {
+  string sku_id = 1;
+  int64 unit_price_minor = 2;
+  int64 line_total_minor = 3;
+}
+
+message AppliedDiscount {
+  string code = 1;
+  int64 amount_minor = 2;
+  bool free_shipping = 3;
+}
+
+message PlaceOrderRequest {
+  string user_id = 1;
+  repeated LineItem lines = 2;
+  string voucher_code = 3;
+  string payment_method_id = 4;
+  string currency = 5;
+  PlaceShippingAddress shipping_address = 6;
+  string idempotency_key = 7;
+  repeated string voucher_codes = 8;
+}
+
+message PlaceShippingAddress {
+  string address_id = 1;
+  string contact_name = 2;
+  string phone = 3;
+  string detail_address = 4;
+  string ward_code = 5;
+  string district_code = 6;
+  string province_code = 7;
+  string country_code = 8;
+}
+
+message PlacedOrder {
+  string order_id = 1;
+  int64 total_amount_minor = 2;
+  string currency = 3;
+  string status = 4;
+  map<string, double> line_prices = 5;
+}
+
+message InitiateSavedPaymentRequest {
+  string order_id = 1;
+  string user_id = 2;
+  string payment_method_id = 3;
+  string gateway = 4;
+  string idempotency_key = 5;
+  string return_url = 6;
+}
+
+message InitiateRedirectPaymentRequest {
+  string order_id = 1;
+  string user_id = 2;
+  string gateway = 3;
+  string idempotency_key = 4;
+  string return_url = 5;
+}
+
+message PaymentResult {
+  string payment_id = 1;
+  string status = 2;
+  bool captured = 3;
+  string redirect_url = 4;
+  string client_secret = 5;
+  string error_code = 6;
+  string error_reason = 7;
+}
+
+message ListSavedPaymentMethodsRequest {
+  string user_id = 1;
+}
+
+message ListSavedPaymentMethodsResponse {
+  repeated SavedPaymentMethod payment_methods = 1;
+}
+
+message SavedPaymentMethod {
+  string method_id = 1;
+  string provider = 2;
+  string last4_digits = 3;
+  string status = 4;
+  string verified_at = 5;
+}
+
+message ListUserVouchersRequest {
+  string user_id = 1;
+  repeated string statuses = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+message VoucherPage {
+  repeated Voucher content = 1;
+  int64 total_elements = 2;
+}
+
+message Voucher {
+  string code = 1;
+  string status = 2;
+  string scope = 3;
+  string type = 4;
+  optional double discount_amount = 5;
+  string currency = 6;
+  optional double min_order_value = 7;
+  string valid_until = 8;
+  bool usable = 9;
+  string unusable_reason = 10;
+}
+
+message SyncPaymentRequest {
+  string payment_id = 1;
+  string user_id = 2;
+}
+
+message CancelPendingPaymentsRequest {
+  string order_id = 1;
+  string reason_code = 2;
+  string reason = 3;
+}
+
+message CancelPendingPaymentsResponse {
+  int32 failed = 1;
+}
+
+message FindOrderRequest {
+  string order_id = 1;
+}
+
+message OrderSnapshot {
+  string order_id = 1;
+  string user_id = 2;
+  string merchant_id = 3;
+  string currency = 4;
+  string status = 5;
+  int64 subtotal_minor = 6;
+  int64 shipping_minor = 7;
+  int64 total_minor = 8;
+  repeated OrderSnapshotLine lines = 9;
+}
+
+message OrderSnapshotLine {
+  string sku_id = 1;
+  int32 qty = 2;
+  int64 unit_price_minor = 3;
+  int64 line_total_minor = 4;
+}
+
+message ResolveAddressRequest {
+  string country_code = 1;
+  string province = 2;
+  string locality = 3;
+}
+
+message ResolvedAddress {
+  string province_code = 1;
+  string province_name = 2;
+  string district_code = 3;
+  string district_name = 4;
+  string ward_code = 5;
+  string ward_name = 6;
+}
+
+message AuthenticateAgentRequest {
+  string api_key = 1;
+}
+
+message AgentCredential {
+  string agent_id = 1;
+  string owner_id = 2;
+  repeated string permissions = 3;
+}
+
+message HasRoleRequest {
+  string user_id = 1;
+  string role = 2;
+}
+
+message HasRoleResponse {
+  bool allowed = 1;
+}
+
+message AuthenticateBuyerRequest {
+  string authorization = 1;
+}
+
+message AuthenticatedUser {
+  string user_id = 1;
+  repeated string roles = 2;
+}
