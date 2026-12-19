@@ -13,3 +13,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = 'aionn-platform-contracts'
+include 'ucp-commerce-contracts'

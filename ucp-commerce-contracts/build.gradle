@@ -1,0 +1,78 @@
+plugins {
+    id 'java-library'
+    id 'com.google.protobuf' version '0.9.5'
+    id 'maven-publish'
+}
+
+group = 'com.aionn.ucp'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+}
+
+dependencies {
+    api 'com.google.protobuf:protobuf-java:3.25.5'
+    api 'com.google.protobuf:protobuf-java-util:3.25.5'
+    api 'io.grpc:grpc-protobuf:1.84.1'
+    api 'io.grpc:grpc-stub:1.84.1'
+    compileOnly 'javax.annotation:javax.annotation-api:1.3.2'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:3.25.5'
+    }
+    plugins {
+        grpc {
+            artifact = 'io.grpc:protoc-gen-grpc-java:1.84.1'
+        }
+    }
+    generateProtoTasks {
+        all()*.plugins {
+            grpc {}
+        }
+    }
+}
+
+sourceSets {
+    main {
+        proto {
+            srcDir rootProject.file('proto/aionn/ucp/commerce')
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            artifactId = 'ucp-commerce-contracts'
+        }
+    }
+    repositories {
+        maven {
+            name = 'GitHubPackages'
+            url = uri(findProperty('githubPackagesUrl')
+                    ?: 'https://maven.pkg.github.com/aionn-ecommerce-platform/aionn-platform-contracts')
+            credentials {
+                username = System.getenv('GITHUB_ACTOR') ?: findProperty('gpr.user')
+                password = System.getenv('GITHUB_TOKEN') ?: findProperty('gpr.key')
+            }
+        }
+    }
+}

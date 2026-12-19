@@ -23,6 +23,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Set up Buf
         uses: bufbuild/buf-setup-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
       - name: Lint protos
         run: buf lint
 
@@ -35,8 +37,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Fetch base branch for breaking check
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags origin '+refs/heads/main:refs/heads/main'
+
       - name: Set up Buf
         uses: bufbuild/buf-setup-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
       - name: Check breaking changes
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
