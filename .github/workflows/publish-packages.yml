@@ -41,8 +41,9 @@ jobs:
           set -euo pipefail
           chmod +x ./gradlew
           VERSION=$(sed -n "s/^version = '\(.*\)'/\1/p" ucp-commerce-contracts/build.gradle | head -n 1)
-          POM_URL="https://maven.pkg.github.com/Aionn-Ecommerce-Platform/aionn-platform-contracts/com/aionn/ucp/ucp-commerce-contracts/${VERSION}/ucp-commerce-contracts-${VERSION}.pom"
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" -u "${GITHUB_ACTOR}:${GITHUB_TOKEN}" "${POM_URL}")
+          POM_URL="https://maven.pkg.github.com/aionn-ecommerce-platform/aionn-platform-contracts/com/aionn/ucp/ucp-commerce-contracts/${VERSION}/ucp-commerce-contracts-${VERSION}.pom"
+          STATUS=$(curl -sSL --proto '=https' --tlsv1.2 -o /dev/null -w "%{http_code}" -u "${GITHUB_ACTOR}:${GITHUB_TOKEN}" "${POM_URL}")
+          echo "ucp-commerce-contracts ${VERSION} package check status: ${STATUS}"
           if [ "${STATUS}" = "200" ]; then
             echo "ucp-commerce-contracts ${VERSION} is already published; skipping."
             exit 0
