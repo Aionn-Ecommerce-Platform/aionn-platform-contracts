@@ -6,6 +6,10 @@ plugins {
 group = 'com.aionn'
 version = '0.1.0-SNAPSHOT'
 
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
